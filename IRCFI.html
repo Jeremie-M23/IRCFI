@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>IRCFI – Conservation & Nature d’Idjwi</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1f2937;background:#e8f5e9}
+    nav{position:sticky;top:0;z-index:999;display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:#064e3b}
+    nav strong{color:white}
+    nav a{color:white;margin-left:20px;text-decoration:none;font-weight:600}
+    .menu-icon{cursor:pointer;font-size:24px;color:white;margin-right:20px;position:relative}
+    .dropdown-menu{position:absolute;top:100%;right:0;background:#064e3b;border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,0.2);min-width:180px;z-index:1000}
+    .dropdown-menu a{display:block;padding:15px 20px;color:white;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.1);margin-left:0}
+    .dropdown-menu a:last-child{border-bottom:none}
+    .dropdown-menu a:hover{background:#047857}
+    .search-container{display:inline-flex;align-items:center;margin-left:auto;position:relative;background:rgba(255,255,255,0.2);padding:8px 15px;border-radius:20px;transition:all 0.3s ease}
+    .search-icon{cursor:pointer;font-size:18px;color:white;margin-right:10px;transition:all 0.3s}
+    .search-icon.hidden{display:none}
+    .search-input{display:flex;align-items:center}
+    .search-input input{background:transparent;border:none;outline:none;color:white;width:150px;padding:0;transition:width 0.3s;font-size:1rem}
+    .search-input input::placeholder{color:rgba(255,255,255,0.7)}
+    .search-input.mobile-hidden input{display:none}
+    .search-input.mobile-hidden{margin-right:-150px}
+    
+    #monkeySvg{width:50px;height:50px;margin:0 20px;flex-shrink:0;transition:width 0.3s, height 0.3s, margin 0.3s}
+
+    header{height:90vh;color:white;display:flex;flex-direction:column;transition:background-image 1s ease-in-out; background-size:cover; background-position:center; background-repeat:no-repeat;}
+    .hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px; background:rgba(6,78,59,0.3)}
+    .hero h1{font-size:3.6rem;margin-top:12px}
+    .welcome{font-size:3.8rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;color:#d1fae5;font-weight:700}
+    .subtitle{font-size:1.2rem;font-style:italic;color:#d1fae5;margin-bottom:12px}
+    .hero p{font-size:1.2rem;max-width:700px;margin-top:8px}
+
+    section{padding:80px 40px;max-width:1100px;margin:auto;background:#f1f8f4;border-radius:16px;margin-top:40px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px}
+    .card{background:white;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.08);overflow:hidden;text-align:center}
+    .card img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+    .card div{padding:20px}
+    .card p{text-align:justify}
+
+    .tab-btn-container{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px;justify-content:flex-start;}
+    .tab-btn{background:#10b981;border:none;color:white;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:600;transition:background 0.3s}
+    .tab-btn:hover{background:#059669}
+    .tab-btn.active{background:#047857}
+    .tab-content{display:none;gap:20px;flex-wrap:wrap;}
+    .tab-content.active{display:flex;flex-wrap:wrap;justify-content:flex-start;}
+    .tab-content .card img{width:30%;border-radius:12px; margin-bottom:12px}
+
+    .team-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;justify-items:center;margin-top:20px}
+    .team-card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.1);text-align:center;cursor:pointer;transition:transform 0.3s}
+    .team-card img{width:100%;height:150px;object-fit:cover;border-radius:16px 16px 0 0}
+    .team-card h3{margin:10px 0 5px;font-size:1rem}
+    .team-card p{margin:0 0 10px;color:#555}
+    .team-card:hover{transform:scale(1.05)}
+
+    .about-container{display:flex;gap:40px;align-items:flex-start;margin-top:30px}
+    .about-images{flex:0 0 300px}
+    .about-images img{width:100%;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);transition:opacity 0.5s ease-in-out}
+    .about-text{flex:1}
+    .about-text p{line-height:1.8;margin-bottom:15px}
+    .about-text ul{text-align:left;line-height:1.8}
+
+    .contact-icons{display:flex;justify-content:center;gap:30px;margin-top:20px}
+    .contact-icons a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:all 0.3s}
+    .contact-icons a.whatsapp{width:80px;height:80px}
+    .contact-icons a.whatsapp img{width:80px;height:80px}
+    .contact-icons a.facebook{width:80px;height:80px;border-radius:50%;background:#1877f2;color:white;box-shadow:0 4px 15px rgba(0,0,0,0.2)}
+    .contact-icons a.facebook svg{width:45px;height:45px;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.2))}
+    .contact-icons a:hover{transform:scale(1.2);box-shadow:0 6px 20px rgba(0,0,0,0.3)}
+
+    footer{background:#064e3b;color:white;padding:40px;text-align:center}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInLeft{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes fadeInRight{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+    
+    .animate-on-scroll{opacity:0;animation:fadeInUp 0.8s ease-out forwards}
+    .animate-on-scroll.visible{animation:fadeInUp 0.8s ease-out}
+    .card.animate-on-scroll{animation-delay:0.1s}
+    .card.animate-on-scroll:nth-child(2){animation-delay:0.2s}
+    .card.animate-on-scroll:nth-child(3){animation-delay:0.3s}
+
+    /* Responsive Design */
+    @media(max-width:1440px){
+      section{padding:70px 35px;max-width:95%}
+      .hero h1{font-size:3.2rem}
+      .welcome{font-size:3.2rem}
+    }
+
+    @media(max-width:1200px){
+      nav{padding:15px 25px}
+      nav a{margin-left:15px;font-size:1rem}
+      section{padding:60px 25px;max-width:100%}
+      .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+      .hero h1{font-size:2.8rem}
+      .welcome{font-size:2.8rem}
+      .about-container{flex-direction:column;gap:25px}
+      .about-images{flex:0 0 100%;max-width:400px;margin:0 auto}
+    }
+
+    @media(max-width:1024px){
+      nav{padding:15px 20px}
+      nav a{margin-left:12px;font-size:0.95rem}
+      .hero h1{font-size:2.4rem}
+      .welcome{font-size:2.4rem}
+      .hero p{font-size:1.1rem;max-width:600px}
+      section{padding:50px 20px;margin-top:25px}
+      section h2{font-size:2rem}
+      .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+      .card img{height:140px}
+      .about-container{gap:20px}
+      .tab-btn{padding:11px 14px;font-size:0.9rem}
+      .team-container{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px}
+      .team-card img{height:140px}
+      #donation{padding:60px 20px;margin:50px auto}
+      #donation h2{font-size:2.2rem}
+      #donation p{font-size:1.1rem}
+      #donation a{padding:16px 48px;font-size:1.3rem}
+    }
+
+    @media(max-width:900px){
+      header{height:70vh}
+      .hero h1{font-size:2.2rem}
+      .welcome{font-size:2.2rem}
+      .subtitle{font-size:1.1rem}
+      section{padding:45px 18px;margin-top:22px}
+      section h2{font-size:1.8rem;margin-bottom:20px}
+      .grid{gap:15px}
+      .card{border-radius:10px}
+      .card img{height:130px}
+      .card div{padding:18px}
+      .card h3{font-size:1.1rem}
+      .card p{font-size:0.95rem}
+      .tab-btn-container{gap:4px}
+      .tab-btn{padding:10px 13px;font-size:0.87rem}
+    }
+
+    @media(max-width:768px){
+      nav{padding:12px 15px;flex-direction:row;flex-wrap:wrap;gap:8px}
+      nav strong{font-size:1.1rem}
+      #monkeySvg{width:38px;height:38px;margin:0 12px}
+      .search-container{width:auto;margin-left:0;margin-right:0}
+      .search-input input{display:none}
+      .menu-icon{position:static;margin-left:0}
+      
+      header{height:60vh}
+      .hero{padding:15px}
+      .hero h1{font-size:2rem;margin-top:10px}
+      .welcome{font-size:2rem;letter-spacing:0.12em;margin-bottom:10px}
+      .subtitle{font-size:1.05rem}
+      .hero p{font-size:1rem;max-width:100%;line-height:1.6}
+
+      section{padding:40px 15px;margin-top:20px;border-radius:12px;max-width:100%}
+      section h2{font-size:1.7rem;margin-bottom:18px}
+      section p{font-size:0.97rem;line-height:1.7}
+      
+      .grid{grid-template-columns:1fr;gap:15px}
+      .card{border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+      .card img{height:150px}
+      .card div{padding:15px}
+      .card h3{font-size:1.1rem;margin:8px 0}
+      .card p{font-size:0.93rem;line-height:1.6}
+
+      .about-container{flex-direction:column;gap:15px;margin-top:20px}
+      .about-images{flex:0 0 100%;max-width:100%}
+      .about-text{flex:1}
+      .about-text p{font-size:0.95rem;line-height:1.7;margin-bottom:12px}
+      .about-text ul{font-size:0.93rem;line-height:1.7;padding-left:20px}
+      .about-text ul li{margin-bottom:8px}
+
+      .tab-btn-container{gap:5px;margin-bottom:18px}
+      .tab-btn{padding:10px 12px;font-size:0.85rem;border-radius:6px}
+      .tab-content{gap:15px}
+      .tab-content .card img{width:100%;margin-bottom:10px}
+
+      .team-container{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:15px;justify-items:center}
+      .team-card{border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+      .team-card img{height:130px}
+      .team-card h3{font-size:0.95rem;margin:8px 0 3px}
+      .team-card p{font-size:0.85rem;margin:0 0 8px}
+
+      #donation{padding:50px 15px;margin:40px auto}
+      #donation h2{font-size:1.8rem;margin-bottom:15px}
+      #donation p{font-size:1rem;margin-bottom:30px}
+      #donation a{padding:14px 40px;font-size:1.2rem}
+
+      .contact-icons{gap:25px;margin-top:20px}
+      .contact-icons a.whatsapp{width:70px;height:70px}
+      .contact-icons a.whatsapp img{width:70px;height:70px}
+      .contact-icons a.facebook{width:70px;height:70px}
+      .contact-icons a.facebook svg{width:40px;height:40px}
+      
+      footer{padding:30px 15px;font-size:0.93rem;line-height:1.6}
+    }
+
+    @media(max-width:640px){
+      nav{padding:10px 12px;gap:6px}
+      #monkeySvg{width:35px;height:35px;margin:0 8px}
+      .search-container{padding:5px 8px}
+      .search-icon{font-size:16px;margin-right:5px}
+      .search-input input{display:none}
+
+      header{height:55vh}
+      .hero h1{font-size:1.7rem}
+      .welcome{font-size:1.7rem;letter-spacing:0.1em;margin-bottom:8px}
+      .subtitle{font-size:1rem}
+      .hero p{font-size:0.95rem;line-height:1.5}
+
+      section{padding:35px 12px;margin-top:18px;border-radius:10px}
+      section h2{font-size:1.6rem;margin-bottom:16px}
+      section p{font-size:0.94rem;line-height:1.6}
+
+      .grid{gap:12px}
+      .card{border-radius:8px}
+      .card img{height:140px}
+      .card div{padding:12px}
+      .card h3{font-size:1rem}
+      .card p{font-size:0.91rem}
+
+      .about-images img{border-radius:10px}
+      .about-text p{font-size:0.93rem;margin-bottom:10px}
+      .about-text ul{font-size:0.91rem;padding-left:18px}
+
+      .tab-btn-container{gap:4px}
+      .tab-btn{padding:9px 11px;font-size:0.8rem;border-radius:5px}
+
+      .team-container{grid-template-columns:repeat(2,1fr);gap:12px}
+      .team-card img{height:120px}
+      .team-card h3{font-size:0.9rem}
+
+      #donation{padding:40px 12px;margin:30px auto;border-radius:15px}
+      #donation h2{font-size:1.6rem;margin-bottom:12px}
+      #donation p{font-size:0.95rem;margin-bottom:25px}
+      #donation a{padding:12px 35px;font-size:1.1rem;border-radius:10px}
+
+      .contact-icons{gap:20px}
+      .contact-icons a.whatsapp{width:65px;height:65px}
+      .contact-icons a.whatsapp img{width:65px;height:65px}
+      .contact-icons a.facebook{width:65px;height:65px}
+      .contact-icons a.facebook svg{width:38px;height:38px}
+      
+      footer{padding:25px 12px;font-size:0.9rem}
+    }
+
+    @media(max-width:480px){
+      nav{padding:8px 10px;gap:5px}
+      nav strong{font-size:0.95rem}
+      #monkeySvg{width:32px;height:32px;margin:0 6px}
+      .search-container{width:auto;margin-top:0;padding:4px 6px}
+      .search-icon{font-size:15px;margin-right:4px}
+      .search-input input{display:none}
+      .menu-icon{font-size:20px;margin-right:0}
+
+      header{height:50vh}
+      .hero{padding:12px}
+      .hero h1{font-size:1.5rem;margin-top:6px;line-height:1.3}
+      .welcome{font-size:1.5rem;letter-spacing:0.08em;margin-bottom:6px}
+      .subtitle{font-size:0.95rem;margin-bottom:8px}
+      .hero p{font-size:0.9rem;line-height:1.5;max-width:100%}
+
+      section{padding:30px 10px;margin-top:15px;border-radius:8px}
+      section h2{font-size:1.5rem;margin-bottom:15px}
+      section p{font-size:0.9rem;line-height:1.6}
+
+      .grid{gap:10px}
+      .card{border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+      .card img{height:130px}
+      .card div{padding:11px}
+      .card h3{font-size:0.95rem;margin:6px 0}
+      .card p{font-size:0.88rem;line-height:1.5}
+
+      .about-container{gap:12px;margin-top:15px}
+      .about-images{max-width:100%}
+      .about-images img{border-radius:8px}
+      .about-text p{font-size:0.9rem;margin-bottom:8px;line-height:1.5}
+      .about-text ul{font-size:0.88rem;padding-left:16px;line-height:1.5}
+      .about-text ul li{margin-bottom:6px}
+
+      .tab-btn-container{gap:3px;margin-bottom:15px}
+      .tab-btn{padding:8px 10px;font-size:0.75rem;border-radius:4px}
+      .tab-content{gap:10px}
+      .tab-content .card img{width:100%;margin-bottom:8px}
+
+      .team-container{grid-template-columns:repeat(2,1fr);gap:10px}
+      .team-card{border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,0.1)}
+      .team-card img{height:110px}
+      .team-card h3{font-size:0.85rem;margin:6px 0 2px}
+      .team-card p{font-size:0.8rem;margin:0}
+
+      .contact-icons{gap:15px;margin-top:15px}
+      .contact-icons a.whatsapp{width:60px;height:60px}
+      .contact-icons a.whatsapp img{width:60px;height:60px}
+      .contact-icons a.facebook{width:60px;height:60px}
+      .contact-icons a.facebook svg{width:35px;height:35px}
+
+      #donation{padding:35px 10px;margin:25px auto;border-radius:12px}
+      #donation h2{font-size:1.5rem;margin-bottom:12px}
+      #donation p{font-size:0.9rem;margin-bottom:20px}
+      #donation a{padding:11px 30px;font-size:1rem;border-radius:8px}
+
+      footer{padding:20px 10px;font-size:0.85rem;line-height:1.5}
+    }
+
+    @media(max-width:380px){
+      nav strong{font-size:0.9rem}
+      #monkeySvg{width:28px;height:28px;margin:0 4px}
+      .search-container{padding:3px 5px}
+      .search-icon{font-size:14px;margin-right:3px}
+      .search-input input{display:none}
+
+      header{height:48vh}
+      .hero h1{font-size:1.3rem}
+      .welcome{font-size:1.3rem;letter-spacing:0.06em}
+      .subtitle{font-size:0.9rem}
+      .hero p{font-size:0.85rem}
+
+      section{padding:25px 8px;margin-top:12px}
+      section h2{font-size:1.4rem;margin-bottom:12px}
+      section p{font-size:0.87rem;line-height:1.5}
+
+      .grid{gap:8px}
+      .card img{height:120px}
+      .card div{padding:10px}
+      .card h3{font-size:0.9rem}
+      .card p{font-size:0.85rem}
+
+      .team-container{gap:8px}
+      .team-card img{height:100px}
+      .team-card h3{font-size:0.8rem}
+
+      .contact-icons{gap:12px}
+      .contact-icons a.whatsapp{width:55px;height:55px}
+      .contact-icons a.whatsapp img{width:55px;height:55px}
+      .contact-icons a.facebook{width:55px;height:55px}
+      .contact-icons a.facebook svg{width:32px;height:32px}
+      
+      #donation{padding:30px 8px;margin:20px auto;border-radius:10px}
+      #donation h2{font-size:1.4rem;margin-bottom:10px}
+      #donation p{font-size:0.85rem;margin-bottom:18px}
+      #donation a{padding:10px 25px;font-size:0.95rem;border-radius:8px}
+      
+      footer{padding:18px 8px;font-size:0.8rem}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <img id="logo" src="" alt="Logo IRCFI" style="height:40px;margin-right:15px;display:none;" />
+    <div style="display:flex;flex-direction:column;align-items:flex-start;">
+      <strong style="color:white;font-size:1.2rem;">IRCFI</strong>
+      <em style="color:rgba(255,255,255,0.8);font-size:0.8rem;">Initiative pour la Restauration et la Conservation des Forêts d'Idjwi</em>
+    </div>
+    <svg id="monkeySvg" style="width:50px;height:50px;margin:0 20px;flex-shrink:0;" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tête -->
+      <circle cx="50" cy="50" r="30" fill="white" opacity="0.9"/>
+      <!-- Oreilles -->
+      <circle cx="25" cy="25" r="10" fill="white" opacity="0.9"/>
+      <circle cx="75" cy="25" r="10" fill="white" opacity="0.9"/>
+      <!-- Face -->
+      <circle cx="42" cy="48" r="6" fill="#064e3b"/>
+      <circle cx="58" cy="48" r="6" fill="#064e3b"/>
+      <!-- Yeux -->
+      <circle cx="41" cy="46" r="2.5" fill="white"/>
+      <circle cx="57" cy="46" r="2.5" fill="white"/>
+      <!-- Nez -->
+      <ellipse cx="50" cy="55" rx="4" ry="5" fill="#064e3b"/>
+      <!-- Bouche -->
+      <path d="M 47 60 Q 50 62 53 60" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+      <span class="search-container">
+        <span class="search-icon" id="searchIcon">🔍</span>
+        <span class="search-input">
+          <input type="text" placeholder="Rechercher..." id="searchInput" />
+        </span>
+      </span>
+      <span class="menu-icon" onclick="toggleMenu()">☰</span>
+    </div>
+    <div class="dropdown-menu" id="dropdownMenu" style="display:none;">
+      <a href="#accueil" onclick="closeMenu()">Accueil</a>
+      <a href="#apropos" onclick="closeMenu()">À propos de nous</a>
+      <a href="#biodiversite" onclick="closeMenu()">Biodiversité</a>
+      <a href="#conservation" onclick="closeMenu()">Conservation</a>
+      <a href="#galerie" onclick="closeMenu()">Galerie</a>
+      <a href="#actualites" onclick="closeMenu()">Actualités</a>
+      <a href="#equipe" onclick="closeMenu()">Équipe</a>
+      <a href="#contact" onclick="closeMenu()">Contact</a>
+    </div>
+  </nav>
+
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById('dropdownMenu');
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function closeMenu() {
+      document.getElementById('dropdownMenu').style.display = 'none';
+    }
+    
+    // Gérer la barre de recherche
+    const searchInput = document.getElementById('searchInput');
+    const searchIcon = document.getElementById('searchIcon');
+    const searchContainer = document.querySelector('.search-container');
+    
+    searchInput.addEventListener('input', function() {
+      if (this.value.length > 0) {
+        searchIcon.classList.add('hidden');
+      } else {
+        searchIcon.classList.remove('hidden');
+      }
+    });
+    
+    searchInput.addEventListener('focus', function() {
+      if (this.value.length === 0) {
+        searchIcon.classList.add('hidden');
+      }
+    });
+    
+    searchInput.addEventListener('blur', function() {
+      if (this.value.length === 0) {
+        searchIcon.classList.remove('hidden');
+      }
+    });
+
+    // Sur mobile, afficher l'input quand on clique sur l'icône
+    searchIcon.addEventListener('click', function() {
+      if (window.innerWidth <= 768) {
+        searchInput.focus();
+        searchContainer.style.width = '100%';
+        searchContainer.style.maxWidth = '200px';
+      }
+    });
+  </script>
+
+  <!-- Accueil -->
+  <section id="accueil">
+    <header id="slider-header" style="background-image:url('https://images.unsplash.com/photo-1551316679-9c6ae9dec224');">
+      <div class="hero">
+        <div class="welcome">Bienvenue à IRCFI</div>
+        <div class="subtitle">Initiative pour la Restauration et la Conservation des Forêts d'Idjwi</div>
+        <h1>Protégeons la nature d’Idjwi ensemble</h1>
+        <p>Une île unique du lac Kivu, riche en forêts, en biodiversité et abritant les singes bleus de bulelero a nyamusisi — un patrimoine naturel à préserver ensemble.</p>
+      </div>
+    </header>
+  </section>
+
+  <!-- À propos de nous -->
+  <section id="apropos" class="animate-on-scroll">
+    <h2>À propos de nous</h2>
+    <div class="about-container">
+      <div class="about-images">
+        <img id="aboutImg" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e" />
+      </div>
+      <div class="about-text">
+        <p>IRCFI, l'Initiative pour la Restauration et la Conservation des Forêts d'Idjwi, est une organisation dédiée à la protection et à la restauration des écosystèmes forestiers de l'île d'Idjwi au lac Kivu.</p>
+        <p>Notre mission est de :</p>
+        <ul style="text-align:left;max-width:700px;margin:20px 0;">
+          <li>Protéger la biodiversité unique d'Idjwi, notamment les singes bleus emblématiques</li>
+          <li>Restaurer les zones forestières dégradées à travers des programmes de reboisement</li>
+          <li>Impliquer les communautés locales dans les initiatives de conservation</li>
+          <li>Sensibiliser le public à l'importance de la protection de la nature</li>
+          <li>Promouvoir le développement durable pour les populations locales</li>
+        </ul>
+        <p>Depuis sa création, IRCFI travaille étroitement avec les communautés d'Idjwi pour créer un équilibre entre conservation de la nature et développement communautaire.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Biodiversité -->
+  <section id="biodiversite" class="animate-on-scroll">
+    <h2>Biodiversité d’Idjwi</h2>
+    <p>Idjwi abrite une faune et une flore remarquables, avec une importance particulière pour les primates et les écosystèmes forestiers.à Idjwi il ya les primates comme les singe bleu de bulolero</p>
+    <div class="grid">
+      <div class="card animate-on-scroll">
+        <img src="https://images.unsplash.com/photo-1540573133985-87b6da9b3e51" />
+        <div>
+          <h3>Singe bleu</h3>
+          <p>Le singe bleu d'Idjwi est une sous-espèce unique de singe bleu vivant uniquement sur l'île d'Idjwi dans le lac Kivu. Il se reconnaît à son pelage bleu-gris distinctif. Sociable et actif le jour, il vit en groupes de 10 à 30 individus, se nourrissant principalement de fruits, de feuilles et d'insectes. Son habitat naturel est la forêt dense de l'île, menacé par la déforestation et l'activité humaine, ce qui en fait une espèce vulnérable. La protection des forêts d'Idjwi est essentielle pour sa survie.</p>
+        </div>
+      </div>
+      <div class="card animate-on-scroll">
+        <img src="https://images.unsplash.com/photo-1511497584788-876760111969" />
+        <div>
+          <h3>Forêts naturelles</h3>
+          <p>Les forêts naturelles d'Idjwi sont des zones écologiquement riches et vitales pour l'île. Elles abritent une grande diversité de plantes et d'animaux, y compris des espèces uniques et des arbres précieux comme le mahogany local et le mukuzangungu. Elles sont essentielles pour la régulation de l'eau et la prévention de l'érosion, surtout dans cette île montagneuse, et contribuent à maintenir un climat stable et des pluies régulières. Pour les habitants, ces forêts fournissent du bois pour la construction et le chauffage, des plantes médicinales, ainsi que des zones de chasse et de cueillette. Cependant, elles sont menacées par la déforestation due à l'agriculture sur brûlis, à la coupe de bois commerciale et à l'extension des villages. Afin de protéger ces forêts, certaines initiatives locales et internationales encouragent la reforestation et la gestion durable, tout en sensibilisant les communautés sur l'importance de préserver ce patrimoine naturel pour les générations futures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conservation -->
+  <section id="conservation" class="animate-on-scroll">
+    <h2>Conservation & Actions</h2>
+    <div class="grid">
+      <div class="card animate-on-scroll"><div><h3>Protection communautaire</h3><p>Les communautés locales sont au cœur des initiatives de conservation.</p></div></div>
+      <div class="card animate-on-scroll"><div><h3>Reboisement</h3><p>Programmes de plantation d’arbres pour restaurer les zones dégradées.</p></div></div>
+      <div class="card animate-on-scroll"><div><h3>Sensibilisation</h3><p>Éducation environnementale pour protéger durablement la biodiversité.</p></div></div>
+    </div>
+  </section>
+
+  <!-- Galerie -->
+  <section id="galerie" class="animate-on-scroll">
+    <h2>Galerie</h2>
+    <div class="grid">
+      <img src="https://images.unsplash.com/photo-1500534314209-a26db0f5c9f2" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1499696010180-025ef6e1a8f9" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1511497584788-876760111969" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1551316679-9c6ae9dec224" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1540573133985-87b6da9b3e51" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+      <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e" style="width:100%;border-radius:12px;object-fit:cover;height:250px" />
+    </div>
+  </section>
+
+  <!-- Actualités -->
+  <section id="actualites" class="animate-on-scroll">
+    <h2>Nos dernières actualités et articles !</h2>
+    <div class="tab-btn-container">
+      <button class="tab-btn active" data-tab="tous">Tous</button>
+      <button class="tab-btn" data-tab="communaute">Communauté</button>
+      <button class="tab-btn" data-tab="sciences">Sciences de la conservation</button>
+      <button class="tab-btn" data-tab="subsistance">Moyens de subsistance</button>
+      <button class="tab-btn" data-tab="opportunite">Opportunité</button>
+      <button class="tab-btn" data-tab="partenaire">Partenaire</button>
+      <button class="tab-btn" data-tab="reboisement">Reboisement</button>
+      <button class="tab-btn" data-tab="faune">Faune</button>
+    </div>
+    <div class="tab-contents">
+      <div id="tous" class="tab-content active">
+        <div class="card"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"><div><h3>Article 1</h3><p>Résumé de l'article 1</p></div></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87"><div><h3>Article 2</h3><p>Résumé de l'article 2</p></div></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1508780709619-79562169bc64"><div><h3>Article 3</h3><p>Résumé de l'article 3</p></div></div>
+      </div>
+      <div id="communaute" class="tab-content">
+        <div class="card"><img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87"><div><h3>Communauté</h3><p>Info sur la communauté</p></div></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470"><div><h3>Communauté</h3><p>Info sur la communauté 2</p></div></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1500534314209-a26db0f5c9f2"><div><h3>Communauté</h3><p>Info sur la communauté 3</p></div></div>
+      </div>
+      <!-- Les autres onglets peuvent être ajoutés de la même façon -->
+    </div>
+  </section>
+
+  <!-- Équipe -->
+  <section id="equipe" class="animate-on-scroll">
+    <h2>Équipe</h2>
+    <div class="team-container">
+      <!-- 10 membres -->
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d"><h3>Nom 1</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1502767089025-6572583495b0"><h3>Nom 2</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e"><h3>Nom 3</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce"><h3>Nom 4</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2"><h3>Nom 5</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d"><h3>Nom 6</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1520813792240-56fc4a3765a7"><h3>Nom 7</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde"><h3>Nom 8</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9"><h3>Nom 9</h3></div>
+      <div class="team-card"><img src="https://images.unsplash.com/photo-1500917293891-ef795e70e1f6"><h3>Nom 10</h3></div>
+    </div>
+  </section>
+
+  <!-- Bouton Donation -->
+  <section id="donation" class="animate-on-scroll" style="background:#10b981;text-align:center;padding:80px 40px;margin:60px auto;max-width:1100px;border-radius:20px;box-shadow:0 15px 40px rgba(16,185,129,0.3)">
+    <h2 style="color:white;font-size:3rem;margin-bottom:20px">Soutenez notre mission</h2>
+    <p style="color:rgba(255,255,255,0.95);font-size:1.2rem;margin-bottom:40px;max-width:800px;margin-left:auto;margin-right:auto;line-height:1.8">Chaque contribution, grande ou petite, aide à protéger les forêts d'Idjwi et les singes bleus qui y vivent. Ensemble, nous pouvons créer un impact durable pour la nature.</p>
+    <a href="#contact" style="display:inline-block;background:white;color:#10b981;padding:20px 60px;font-size:1.5rem;font-weight:700;border-radius:12px;text-decoration:none;transition:all 0.3s;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.2)">💳 Faire un don</a>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="animate-on-scroll">
+    <h2>Contact</h2>
+    <p>Vous souhaitez collaborer, soutenir ou en savoir plus sur la conservation de la nature à Idjwi ?</p>
+    <p><strong>Email :</strong> jeremiecizungu23@gmail.com</p>
+      <p><strong>tel :</strong> +243 975 058 240/ 808 554 971</p>
+    <div class="contact-icons">
+      <a href="https://wa.me/243975058240" class="whatsapp" target="_blank" title="WhatsApp">
+        <img src="whatsapp-icon-free-png.webp" alt="WhatsApp" style="width:100%;height:100%;object-fit:contain">
+      </a>
+      <a href="https://facebook.com/NOMPAGE" class="facebook" target="_blank" title="Facebook">
+        <img src="facebook-icon-free-png.webp" alt="Facebook" style="width:100%;height:100%;object-fit:contain">
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 IRCFI — Conservation de la nature et protection des primates à Idjwi
+  </footer>
+
+<script>
+  function toggleSearch(){
+    const box = document.getElementById('searchBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  }
+
+  const headerImages = [
+    'https://images.unsplash.com/photo-1551316679-9c6ae9dec224',
+    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e',
+    'https://images.unsplash.com/photo-1506905925346-21bda4d32df4'
+  ];
+  let headerIndex = 0;
+  setInterval(()=>{
+    headerIndex = (headerIndex+1)%headerImages.length;
+    document.getElementById('slider-header').style.backgroundImage = `url(${headerImages[headerIndex]})`;
+  }, 8000);
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        tabButtons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        tabContents.forEach(tc=>tc.classList.remove('active'));
+        const tabId = btn.getAttribute('data-tab');
+        const content = document.getElementById(tabId);
+        if(content) content.classList.add('active');
+      });
+    });
+  });
+
+  function toggleMenu() {
+      const menu = document.getElementById('dropdownMenu');
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
+
+  // Images qui changent dans la section À propos
+  const aboutImages = [
+    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e',
+    'https://images.unsplash.com/photo-1506905925346-21bda4d32df4',
+    'https://images.unsplash.com/photo-1511497584788-876760111969'
+  ];
+  let aboutImageIndex = 0;
+  setInterval(()=>{
+    const img = document.getElementById('aboutImg');
+    img.style.opacity = '0';
+    setTimeout(()=>{
+      aboutImageIndex = (aboutImageIndex + 1) % aboutImages.length;
+      img.src = aboutImages[aboutImageIndex];
+      img.style.opacity = '1';
+    }, 250);
+  }, 8000);
+
+  // Intersection Observer pour les animations au scroll
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    observer.observe(el);
+  });
+</body>
+</html>
